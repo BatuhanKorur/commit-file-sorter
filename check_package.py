@@ -1,6 +1,8 @@
 """Offline package checks. Run after build.sh with Python 3."""
 import hashlib
 import io
+import re
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
@@ -8,6 +10,11 @@ from zipfile import ZipFile
 base = Path(__file__).resolve().parent
 meta = base / "resources/META-INF"
 version = ET.parse(meta / "plugin.xml").findtext("version")
+if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version or ""):
+    raise SystemExit("Expected a numeric major.minor.patch version")
+if sys.argv[1:] == ["--version"]:
+    print(version)
+    raise SystemExit(0)
 archive = base / "dist" / ("CommitFileSorter-" + version + ".zip")
 
 def require(ok, message):
@@ -21,7 +28,15 @@ with ZipFile(archive) as outer:
     jar = ZipFile(io.BytesIO(outer.read(files[0])))
 with jar:
     require(jar.testzip() is None, "Invalid JAR")
-    for name in ("plugin.xml", "pluginIcon.svg", "pluginIcon_dark.svg"):
+    resources = ("plugin.xml", "pluginIcon.svg", "pluginIcon_dark.svg")
+    entries = jar.namelist()
+    require(len(entries) == len(set(entries)), "Duplicate JAR entries")
+    for entry in entries:
+        if not entry.endswith("/"):
+            require(entry in {"META-INF/" + item for item in resources}
+                    or re.fullmatch(r"dev/batu/commit/[A-Za-z0-9_$]+\.class", entry),
+                    "Unexpected JAR entry " + entry)
+    for name in resources:
         raw = jar.read("META-INF/" + name)
         require(raw == (meta / name).read_bytes(), "Stale resource " + name)
         root = ET.fromstring(raw)
@@ -33,6 +48,10 @@ with jar:
     require(descriptor.findtext("id") == "dev.batu.commit.extensions", "Plugin identity changed")
     require(0 < len(descriptor.findtext("name")) <= 30, "Check name length")
     require(descriptor.find("vendor").get("email") and descriptor.findtext("vendor"), "Missing contact")
+    require(descriptor.find("vendor").get("url", "").startswith("https://"), "Missing vendor website")
+    require(descriptor.findtext("version") == version, "Plugin version mismatch")
+    require(descriptor.find("idea-version").attrib == {"since-build": "263", "until-build": "263.*"},
+            "Check IDE compatibility range")
     for node in descriptor.iter():
         for attr in ("class", "implementationClass", "serviceImplementation"):
             if attr in node.attrib:

@@ -1,6 +1,6 @@
 # Commit File Sorter
 
-**By Batuhan Korur** · [Support](mailto:bkorur95@gmail.com)
+**By [Batuhan Korur](https://github.com/BatuhanKorur)** · [Support](mailto:bkorur95@gmail.com)
 
 Sort changed files by extension, name, or path in the Commit tool window. Review Markdown files together, find Vue components across folders, or compare files with the same name.
 
@@ -19,9 +19,11 @@ The plugin remembers your sort preference for each project and keeps changelists
 
 Sorting happens locally. The plugin uses file paths from the IDE's change list and stores the sort choice and direction in project preferences. It does not read file contents, send telemetry, stage files, or run Git commands.
 
-## What's new in 1.1.1
+## What's new in 1.1.2
 
-New light and dark logos, clearer menu descriptions, and updated help for switching between a flat list and collapsible groups.
+Your sort stays active when WebStorm updates the existing file list. IDE Default restores the order of remaining files while keeping new files in their insertion slots.
+
+Sorting preserves the starting point of Shift selections and remembers expanded folders inside collapsed groups. The extension grouping action appears only in the local Changes view.
 
 ## Support
 

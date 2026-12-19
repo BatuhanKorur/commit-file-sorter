@@ -29,7 +29,6 @@ public final class SortService implements Disposable {
         if (disposed || view == null || views.containsKey(view)) return;
         Binding binding = new Binding(view, () -> order, () -> descending);
         views.put(view, new WeakReference<>(binding));
-        binding.schedule();
     }
 
     void choose(ChangesListView view, SortOrder next, boolean reverse) {

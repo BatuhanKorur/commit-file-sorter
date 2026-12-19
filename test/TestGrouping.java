@@ -1,20 +1,26 @@
 package dev.batu.commit;
 
+import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.vcs.FilePath;
 import com.intellij.openapi.vcs.changes.ui.*;
 import java.lang.reflect.Proxy;
+import java.util.function.Supplier;
 import javax.swing.tree.DefaultTreeModel;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
 
 public class TestGrouping {
     static StaticFilePath path(String name, boolean dir) {
+        return path(() -> name, dir);
+    }
+
+    static StaticFilePath path(Supplier<String> name, boolean dir) {
         FilePath file = (FilePath) Proxy.newProxyInstance(FilePath.class.getClassLoader(),
                 new Class<?>[]{FilePath.class}, (proxy, method, args) -> switch(method.getName()) {
-                    case "getName" -> name.substring(name.lastIndexOf('/') + 1);
+                    case "getName" -> name.get().substring(name.get().lastIndexOf('/') + 1);
                     case "hashCode" -> System.identityHashCode(proxy);
                     case "equals" -> proxy == args[0];
-                    case "getPath", "toString" -> "/src/" + name;
+                    case "getPath", "toString" -> "/src/" + name.get();
                     case "isDirectory" -> dir;
                     case "isNonLocal" -> false;
                     default -> throw new UnsupportedOperationException(method.getName());
@@ -34,7 +40,8 @@ public class TestGrouping {
         var root = ChangesBrowserNode.createRoot();
         var model = new DefaultTreeModel(root);
         var policy = factory.createGroupingPolicy(null, model);
-        for (String name : "[id].vue guide.md Header.vue setup.md index.ts notes.md package.json README.MD pnpm-lock.yaml Badge.vue".split(" ")) {
+        for (String name : new String[]{"[id].vue", "guide.md", "Header.vue", "setup.md", "index.ts",
+                "notes.md", "package.json", "README.MD", "pnpm-lock.yaml", "Badge.vue"}) {
             var node = new ChangesBrowserStringNode(name);
             var group = policy.getParentNodeFor(path(name,false),node,root);
             model.insertNodeInto(node,group,group.getChildCount());
@@ -49,6 +56,7 @@ public class TestGrouping {
         for (String name : new String[]{"Dockerfile", ".env", "file."})
             assert ExtensionFactory.Extension.of(name).label().equals("No extension");
         assert ExtensionFactory.Extension.of("types.d.ts").label().equals(".ts");
+        assert !ExtensionToggle.isLocal(DataContext.EMPTY_CONTEXT);
         javax.swing.SwingUtilities.invokeAndWait(TestSort::run);
         TestRefresh.run();
         System.out.println("Passed descriptor, grouping, subtree isolation and extension tests.");

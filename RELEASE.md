@@ -1,23 +1,48 @@
 # Release checklist
 
-Built against WS-263.8311.213. Keep compatibility at 263.* until tested on later builds. The platform and VCS dependencies may also allow installation on other IntelliJ IDEs. Verify targeted products before advertising compatibility.
+The 1.1.2 preview targets WebStorm 2026.3 (263.*). See [project context](docs/CONTEXT.md) for tests actually completed. Repeat these checks on the final artifact after any source or descriptor change.
 
-## Before uploading
+## Build and verify
 
-- Run ./build.sh and inspect the ZIP. Only the plugin JAR belongs under CommitExtensions/lib.
-- Obtain the CLI from https://github.com/JetBrains/intellij-plugin-verifier and set VERIFIER_JAR to its absolute path. Run ./verify.sh with any additional IDE home directories as arguments. Review binary compatibility, internal API usage, deprecated APIs and descriptor warnings. This check has not been run here.
-- Install over 1.0.0 or 1.1.0 in a test IDE. Test the toolbar beside View Options, light and dark themes, a narrow tool window, and both directions in all modes.
-- Use a disposable Git project with multiple changelists, similar filenames, an untracked file, a rename and a deletion. Check a subset of files, select a diff and collapse a group. Switch orders, edit a file, refresh and confirm inclusion and diff selection. Confirm a test commit includes only the selected files.
-- Check combinations of Directory, Repository and File Extension. Restart the IDE and confirm the setting returns. Open another project and verify independent defaults. Confirm IDE Default and disable/uninstall restore the original view. Check IDE logs for exceptions.
-- Add a working vendor website to the Marketplace profile. Confirm the unique listing name, license/EULA, target IDEs and distribution terms. Capture screenshots using a demo repository without personal paths. No license has been selected and no publication has been performed.
-- Review https://plugins.jetbrains.com/docs/marketplace/jetbrains-marketplace-approval-guidelines.html and https://plugins.jetbrains.com/docs/marketplace/uploading-a-new-plugin.html before submission.
+From the repository root, with the [build prerequisites](README.md#build) installed, run
 
-## Listing draft
+```sh
+./build.sh
+python3 check_package.py
+```
 
-Commit File Sorter brings filename, extension and path sorting to the Commit toolbar. Review Vue components together, scan Markdown updates or reverse the order to reach the end of a long list. Keep the list flat or add collapsible extension groups. Each project remembers its own sorting preference.
+The descriptor supplies the version. The check prints the SHA-256 of the installable ZIP and checks the nested JAR, vendor contact, build range, logos and declared classes. Keep ZIPs under ignored `dist/`.
 
-## Package checks
+To run the [JetBrains Plugin Verifier](https://github.com/JetBrains/intellij-plugin-verifier) used for this preview on macOS, run
 
-Run python3 check_package.py after ./build.sh. The check opens the actual ZIP and JAR, validates the plugin ID, version, vendor, SVG files and declared classes, and prints a SHA-256 digest. This complements the JetBrains Plugin Verifier step. The website is intentionally omitted in this preview. Verify the public vendor profile before submitting.
+```sh
+mkdir -p build
+export VERIFIER_JAR="$PWD/build/verifier-cli-1.411-all.jar"
+curl -fsSL --retry 3 -o "$VERIFIER_JAR" https://repo.maven.apache.org/maven2/org/jetbrains/intellij/plugins/verifier-cli/1.411/verifier-cli-1.411-all.jar
+echo "d6cc1c1f17761bb5efff187f98b63fb792c7ef2a2fb9202bb5dbea05ebc02bfa  $VERIFIER_JAR" | shasum -a 256 -c - && ./verify.sh
+```
 
-See marketplace/LISTING.md for ready-to-use copy and marketplace/SHARING.md for a preview announcement.
+`verify.sh` rebuilds, runs the tests and package checks, then verifies offline against the installed IDE. Supply additional IDE homes as arguments for distinct builds. Each build must report `Compatible`. Read the fresh reports under `build/verification.*/` for warnings about dependencies, internal or deprecated APIs, and descriptor issues. The platform and VCS dependencies may permit installation on other IDEs. Verify each product before advertising it.
+
+## Test in a disposable IDE profile
+
+- [ ] Install the ZIP from disk, then separately test an upgrade from a previous version. Find Sort Changes beside View Options in both themes and a narrow window.
+- [ ] Use a disposable Git project with multiple changelists, duplicate filenames, untracked files, a rename and a deletion. Check two files, select a third for diff preview and collapse a group.
+- [ ] Try both directions for each mode. Edit a file and refresh. Check the same files remain included, the diff stays selected and collapsed groups stay closed.
+- [ ] Select b.ts through c.ts in a.ts–d.ts, reverse the filename sort and press Shift+Up. Expect b.ts, c.ts and d.ts. With recursive collapse off, close a parent, sort, reopen it and check expanded subfolders. Confirm File Extension is available in local Changes and absent from directory Local History.
+- [ ] Combine Directory, Repository and File Extension. Restart and verify the saved preference. Open a second project to check independent defaults.
+- [ ] Confirm a local test commit contains only the included files. Check reset, disable and uninstall, then review the IDE log.
+
+## Prepare GitHub
+
+- [ ] Confirm the maintainer's license decision and review tracked files for private data. Keep signing keys, local settings, verifier reports and generated archives out of Git.
+- [ ] With maintainer authorization, create or use the public `commit-file-sorter` repository. Verify its public page and Issues link before adding them to the README, descriptor and listing. Rebuild after changing metadata.
+- [ ] Check the [verification workflow](.github/workflows/verify.yml) on GitHub. It uses WebStorm 2026.3.2 on Linux and publishes nothing.
+- [ ] For an authorized release, match the tag to the descriptor version, use [changelog](CHANGELOG.md) notes and attach the exact verified ZIP with its SHA-256. Check that the downloaded asset matches.
+
+## Prepare JetBrains Marketplace
+
+- [ ] Review the [approval guidelines](https://plugins.jetbrains.com/docs/marketplace/jetbrains-marketplace-approval-guidelines.html) and [upload instructions](https://plugins.jetbrains.com/docs/marketplace/uploading-a-new-plugin.html). Recheck name availability and select relevant tags.
+- [ ] Confirm the vendor profile, [website](https://github.com/BatuhanKorur) and support email. The maintainer must choose the license/EULA, distribution terms and channel, and accept the Marketplace Developer Agreement. Include the public source link for an open-source license.
+- [ ] Review the [listing draft](marketplace/LISTING.md), description and change notes. Capture the menu, flat list and groups in the demo project without personal paths. The [social illustration](marketplace/SHARING.md) is separate.
+- [ ] Upload only with maintainer authorization. Record submission and approval separately. Verify the public page, version and install before marking a release published.

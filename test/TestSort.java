@@ -2,13 +2,14 @@ package dev.batu.commit;
 
 import com.intellij.openapi.vcs.FilePath;
 import com.intellij.openapi.vcs.changes.ui.*;
-import javax.swing.*;
+import com.intellij.ui.treeStructure.Tree;
 import javax.swing.tree.*;
 import java.util.*;
 
 final class TestSort {
     static final class FileNode extends ChangesBrowserNode<FilePath> {
-        FileNode(String name) { super(TestGrouping.path(name, false).getFilePath()); }
+        FileNode(String name) { this(TestGrouping.path(name, false).getFilePath()); }
+        FileNode(FilePath file) { super(file); }
         @Override public String toString() { return getUserObject().getName(); }
     }
     static void expect(ChangesBrowserNode<?> parent, Object... expected) {
@@ -16,6 +17,8 @@ final class TestSort {
                 : Collections.list(parent.children()) + " expected " + Arrays.toString(expected);
     }
     static void run() {
+        checkShiftSelection();
+        checkHiddenExpansion();
         var menu = new SortMenu();
         var entries = menu.getChildren(null);
         assert entries.length == 8;
@@ -36,7 +39,7 @@ final class TestSort {
         list.add(ts); list.add(fixed); list.add(vue); list.add(md); list.add(md2);
         var x = new FileNode("x.ts"); var y = new FileNode("y.md");
         other.add(x); other.add(y);
-        var tree = new JTree(new DefaultTreeModel(root));
+        var tree = new Tree(new DefaultTreeModel(root));
         var selected = new TreePath(vue.getPath());
         var second = new TreePath(md.getPath());
         tree.expandPath(new TreePath(list.getPath()));
@@ -75,5 +78,49 @@ final class TestSort {
         expect(root,list,other,group1,group2);
         expect(group1,md,md2);
         System.out.println("Passed menu, ascending/descending, duplicate paths, selection, collapse, group and reset tests.");
+    }
+
+    private static void checkShiftSelection() {
+        var root = ChangesBrowserNode.createRoot();
+        for (String name : List.of("a.ts", "b.ts", "c.ts", "d.ts")) root.add(new FileNode(name));
+        var tree = new Tree(new DefaultTreeModel(root));
+        tree.setRootVisible(false);
+        tree.setSelectionRow(1);
+        var event = new java.awt.event.ActionEvent(tree, java.awt.event.ActionEvent.ACTION_PERFORMED, "select");
+        tree.getActionMap().get("selectNextExtendSelection").actionPerformed(event);
+        var anchor = tree.getAnchorSelectionPath();
+        var lead = tree.getLeadSelectionPath();
+        new TreeSort().apply(tree, SortOrder.NAME, true);
+        assert anchor.equals(tree.getAnchorSelectionPath()) : "Shift selection start moved";
+        assert lead.equals(tree.getLeadSelectionPath());
+        tree.getActionMap().get("selectPreviousExtendSelection").actionPerformed(event);
+        assert tree.getSelectionCount() == 3 && tree.isPathSelected(anchor) && tree.isRowSelected(0);
+    }
+
+    private static void checkHiddenExpansion() {
+        var root = ChangesBrowserNode.createRoot();
+        var list = new ChangesBrowserStringNode("Changes");
+        var dir = new ChangesBrowserStringNode("src");
+        var group = new ExtensionFactory.Group(".ts");
+        root.add(list);
+        list.add(dir);
+        dir.add(group);
+        group.add(new FileNode("z.ts"));
+        group.add(new FileNode("a.ts"));
+        var tree = new Tree(new DefaultTreeModel(root));
+        tree.setRootVisible(false);
+        var listPath = new TreePath(list.getPath());
+        var groupPath = new TreePath(group.getPath());
+        tree.expandPath(groupPath);
+        tree.collapsePaths(List.of(listPath));
+        assert tree.getExpandedPaths().contains(groupPath);
+        var sort = new TreeSort();
+        for (var order : List.of(SortOrder.NAME, SortOrder.DEFAULT)) {
+            sort.apply(tree, order, false);
+            assert !tree.isExpanded(listPath) : "Closed parent reopened";
+            tree.expandPath(listPath);
+            assert tree.isExpanded(groupPath) : "Hidden expansion lost";
+            tree.collapsePaths(List.of(listPath));
+        }
     }
 }

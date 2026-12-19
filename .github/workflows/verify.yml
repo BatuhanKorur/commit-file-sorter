@@ -1,0 +1,35 @@
+name: Verify plugin
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch WebStorm 2026.3.2 and Plugin Verifier 1.411
+        working-directory: ${{ runner.temp }}
+        run: |
+          WEBSTORM_HOME="$RUNNER_TEMP/webstorm"
+          curl -fsSL --retry 3 -o webstorm.tar.gz https://download.jetbrains.com/webstorm/WebStorm-2026.3.2.tar.gz
+          echo '3ae3dd587adba8f1c40f234dec92c6014648ad5b6fda2edbbaf83b653e2c7e99  webstorm.tar.gz' | sha256sum -c -
+          mkdir -p "$WEBSTORM_HOME"
+          tar -xzf webstorm.tar.gz --strip-components=1 -C "$WEBSTORM_HOME"
+          curl -fsSL --retry 3 -o verifier.jar https://repo.maven.apache.org/maven2/org/jetbrains/intellij/plugins/verifier-cli/1.411/verifier-cli-1.411-all.jar
+          echo 'd6cc1c1f17761bb5efff187f98b63fb792c7ef2a2fb9202bb5dbea05ebc02bfa  verifier.jar' | sha256sum -c -
+      - name: Build, run tests, inspect ZIP and verify compatibility
+        env:
+          WEBSTORM_HOME: ${{ runner.temp }}/webstorm
+          JDK_HOME: ${{ runner.temp }}/webstorm/jbr
+          VERIFIER_JAR: ${{ runner.temp }}/verifier.jar
+        run: ./verify.sh

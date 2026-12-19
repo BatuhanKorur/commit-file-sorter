@@ -1,8 +1,8 @@
 <idea-plugin>
   <id>dev.batu.commit.extensions</id>
   <name>Commit File Sorter</name>
-  <vendor email="bkorur95@gmail.com">Batuhan Korur</vendor>
-  <version>1.1.1</version>
+  <vendor url="https://github.com/BatuhanKorur" email="bkorur95@gmail.com">Batuhan Korur</vendor>
+  <version>1.1.2</version>
   <idea-version since-build="263" until-build="263.*"/>
   <description><![CDATA[
     <p>Sort changed files by extension, name, or path in the Commit tool window. Review Markdown files together, find Vue components across folders, or compare files with the same name.</p>
@@ -18,9 +18,10 @@
   ]]></description>
   <change-notes><![CDATA[
     <ul>
-      <li>Added descriptions for sort and grouping options.</li>
-      <li>Clarified how to switch between a flat list and collapsible extension groups.</li>
-      <li>Updated the plugin logo for light and dark themes.</li>
+      <li>Preserve the starting point of Shift selections and remember expanded folders inside collapsed groups when sorting.</li>
+      <li>Show the File Extension grouping action only in the local Changes view.</li>
+      <li>Keep the selected sort order when files appear or change in the existing Changes list.</li>
+      <li>Restore the original order of remaining files on IDE Default, keeping new files in their insertion slots.</li>
     </ul>
   ]]></change-notes>
   <depends>com.intellij.modules.platform</depends>
