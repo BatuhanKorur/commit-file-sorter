@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#151329"/>
+<g transform="translate(74 74) scale(2.35)">
+  <path fill="#D6CAFF" d="M3 7a2 2 0 0 1 2-2h16l-4 7H5a2 2 0 0 1-2-2Z"/>
+  <path fill="#B7A0FF" d="M3 17a2 2 0 0 1 2-2h13l-4 7H5a2 2 0 0 1-2-2Z"/>
+  <path fill="#9F80FF" d="M3 27a2 2 0 0 1 2-2h10l-4 7H5a2 2 0 0 1-2-2Z"/>
+  <path fill="none" stroke="#55E3C5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M28 15v18m-7-7 7 7 7-7"/>
+  <circle cx="28" cy="10" r="5" fill="none" stroke="#55E3C5" stroke-width="4"/>
+</g>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+<text x="190" y="135" font-size="28" font-weight="bold" fill="#EFEAFE">Commit File Sorter</text>
+<text x="76" y="286" font-size="76" font-weight="bold" letter-spacing="-3" fill="#FFFFFF">Review changes</text>
+<text x="76" y="374" font-size="76" font-weight="bold" letter-spacing="-3" fill="#55E3C5">by file type.</text>
+<text x="80" y="487" font-size="30" fill="#C6BEDF">Sort by name, extension, or path</text>
+<text x="80" y="530" font-size="30" fill="#C6BEDF">right in the Commit window.</text>
+</g>
+<g transform="translate(738 116)">
+<rect width="378" height="400" rx="28" fill="#24213C" stroke="#46405E" stroke-width="2"/>
+<g fill="#D6CAFF"><path d="M40 50h16l-8 9ZM40 169h16l-8 9ZM40 285h16l-8 9Z"/></g>
+<path stroke="#46405E" stroke-width="2" d="M32 132H346M32 249H346"/>
+<g font-family="Menlo,monospace" font-size="27" font-weight="bold" fill="#55E3C5"><text x="75" y="64">.md</text><text x="75" y="181">.ts</text><text x="75" y="298">.vue</text></g>
+<g font-family="Menlo,monospace" font-size="21" fill="#EBE9FA"><text x="75" y="102">README.md</text><text x="75" y="219">routes.ts</text><text x="75" y="336">Card.vue</text><text x="75" y="370">Search.vue</text></g>
+</g></svg>

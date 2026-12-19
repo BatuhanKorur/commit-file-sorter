@@ -1,0 +1,43 @@
+<idea-plugin>
+  <id>dev.batu.commit.extensions</id>
+  <name>Commit File Sorter</name>
+  <vendor email="bkorur95@gmail.com">Batuhan Korur</vendor>
+  <version>1.1.1</version>
+  <idea-version since-build="263" until-build="263.*"/>
+  <description><![CDATA[
+    <p>Sort changed files by extension, name, or path in the Commit tool window. Review Markdown files together, find Vue components across folders, or compare files with the same name.</p>
+    <p>Open <b>Sort Changes</b> beside View Options on the Commit toolbar.</p>
+    <ul>
+      <li>Choose <b>File Extension</b> to put related files next to each other in a flat list.</li>
+      <li>Enable <b>Group by File Extension</b> for collapsible sections such as .md, .ts, and .vue.</li>
+      <li>Choose <b>File Path</b> to sort by location, or <b>File Name</b> to sort alphabetically.</li>
+      <li>Use <b>Reverse Order</b> for Z–A, or <b>IDE Default</b> to restore the original order.</li>
+    </ul>
+    <p>Each project remembers its sort preference. Existing changelists stay separate. The plugin runs locally and does not stage files, run Git commands, or collect telemetry.</p>
+    <p>Designed for the local Changes list in WebStorm 2026.3.</p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <ul>
+      <li>Added descriptions for sort and grouping options.</li>
+      <li>Clarified how to switch between a flat list and collapsible extension groups.</li>
+      <li>Updated the plugin logo for light and dark themes.</li>
+    </ul>
+  ]]></change-notes>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.vcs</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <projectService serviceImplementation="dev.batu.commit.SortService"/>
+    <changesGroupingPolicy key="batu.fileExtension" weight="15"
+        implementationClass="dev.batu.commit.ExtensionFactory"/>
+  </extensions>
+  <actions>
+    <action id="Batu.Commit.GroupByExtension" class="dev.batu.commit.ExtensionToggle"
+            text="File Extension" description="Group changed files by their final filename extension">
+      <add-to-group group-id="ChangesView.GroupBy" anchor="last"/>
+    </action>
+    <group id="Batu.Commit.Sort" class="dev.batu.commit.SortMenu" text="Sort Changes"
+           icon="AllIcons.General.SortBy" popup="true" description="Sort changed files by name, extension or path">
+      <add-to-group group-id="ChangesViewToolbar.Shared" anchor="after" relative-to-action="ChangesView.ViewOptions"/>
+    </group>
+  </actions>
+</idea-plugin>

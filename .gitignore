@@ -1,0 +1,15 @@
+/dist/
+/build/
+/out/
+/.idea/
+*.iml
+.DS_Store
+*.class
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
